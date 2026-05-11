@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RBHOOD AI — Трейдерлерге арналған AI-платформа франшизасы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #060A08;
+    --bg-2: #0A100D;
+    --surface: #0F1714;
+    --surface-2: #141E1A;
+    --border: #1A2622;
+    --border-2: #25342D;
+    --text: #ECF4EF;
+    --text-2: #93A69C;
+    --text-3: #5F7068;
+    --accent: #00E5A0;
+    --accent-2: #14F195;
+    --accent-soft: rgba(0, 229, 160, 0.10);
+    --accent-glow: rgba(0, 229, 160, 0.40);
+    --danger: #FF6B6B;
+    --gold: #F2C94C;
+    --radius: 14px;
+    --radius-lg: 22px;
+    --max: 1280px;
+    --header-h: 64px;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Manrope', system-ui, sans-serif;
+    --serif: 'Instrument Serif', Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body { overflow-x: hidden; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  input, select, textarea { font-family: inherit; color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  .container { max-width: var(--max); margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 720px) { .container { padding: 0 20px; } }
+
+  /* ---------- TICKER STRIP ---------- */
+  .ticker {
+    position: relative; z-index: 51;
+    height: 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-2);
+    overflow: hidden;
+    font-family: var(--mono); font-size: 12px;
+    display: flex; align-items: center;
+  }
+  .ticker-track { display: flex; gap: 40px; padding-left: 100%; animation: ticker 50s linear infinite; white-space: nowrap; }
+  .ticker-track span { color: var(--text-2); display: inline-flex; align-items: center; gap: 8px; }
+  .ticker-track span b { color: var(--text); font-weight: 500; letter-spacing: .04em; }
+  .ticker-track .up { color: var(--accent); }
+  .ticker-track .dn { color: var(--danger); }
+  .ticker-track .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  @keyframes ticker { to { transform: translateX(-100%); } }
+
+  /* ---------- HEADER ---------- */
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    height: var(--header-h);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    background: rgba(6, 10, 8, 0.78);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner { display: flex; align-items: center; gap: 24px; height: 100%; }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: -0.01em; font-size: 16px; }
+  .logo img { width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(0,229,160,0.4)); }
+  .logo .wm { display: inline-flex; align-items: baseline; gap: 4px; }
+  .logo .wm em { font-style: normal; color: var(--accent); font-weight: 700; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; padding: 2px 5px; background: var(--accent-soft); border-radius: 4px; }
+
+  .nav { display: flex; gap: 6px; margin-left: 28px; }
+  .nav a { color: var(--text-2); font-size: 13px; font-weight: 500; padding: 8px 12px; border-radius: 8px; transition: color .15s, background .15s; }
+  .nav a:hover { color: var(--text); background: var(--surface); }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 2px; font-size: 11px; font-weight: 600; }
+  .lang-switch button { padding: 5px 10px; border-radius: 6px; color: var(--text-3); letter-spacing: .04em; font-family: var(--mono); }
+  .lang-switch button.active { background: var(--surface-2); color: var(--text); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; border-radius: 10px; transition: transform .12s, box-shadow .2s, background .2s; white-space: nowrap; }
+  .btn-primary {
+    background: var(--accent); color: #052B20;
+    padding: 9px 16px; font-size: 13px;
+    box-shadow: 0 0 0 1px var(--accent), 0 8px 24px -8px var(--accent-glow);
+  }
+  .btn-primary:hover { background: var(--accent-2); transform: translateY(-1px); box-shadow: 0 0 0 1px var(--accent-2), 0 12px 32px -8px var(--accent-glow); }
+  .btn-lg { padding: 16px 26px; font-size: 15px; border-radius: 12px; }
+  .menu-toggle { display: none; width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--border); align-items: center; justify-content: center; }
+  .menu-toggle svg { width: 18px; height: 18px; }
+
+  @media (max-width: 980px) {
+    .nav { display: none; }
+    .menu-toggle { display: flex; }
+    .lang-switch { display: none; }
+    .header .btn-primary { display: none; }
+    .ticker { display: none; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero { position: relative; padding: 80px 0 100px; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -10% -10% auto -10%; height: 760px;
+    background:
+      radial-gradient(50% 60% at 70% 10%, rgba(0, 229, 160, 0.16), transparent 65%),
+      radial-gradient(40% 50% at 20% 30%, rgba(20, 241, 149, 0.06), transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 0%, transparent 70%);
+  }
+  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; min-height: 600px; }
+  @media (max-width: 980px) { .hero-inner { grid-template-columns: 1fr; gap: 48px; min-height: 0; } }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 12px 6px 6px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border-2);
+    font-size: 12px; font-weight: 500; letter-spacing: .01em;
+    margin-bottom: 28px; color: var(--text-2);
+  }
+  .badge .pill { background: var(--accent); color: #052B20; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+  .h1 {
+    font-size: clamp(40px, 5.4vw, 76px);
+    line-height: 1.02; letter-spacing: -0.035em; font-weight: 700;
+    margin: 0 0 26px;
+    text-wrap: balance;
+  }
+  .accent { color: var(--accent); white-space: nowrap; position: relative; }
+  .accent .ser { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .hero-sub {
+    font-size: clamp(15px, 1.25vw, 18px); color: var(--text-2); max-width: 540px;
+    margin: 0 0 36px; text-wrap: pretty;
+  }
+  .hero-cta-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .hero-meta-line { margin-top: 28px; display: flex; gap: 22px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); align-items: center; }
+  .hero-meta-line .ml-item { display: flex; flex-direction: column; line-height: 1.2; }
+  .hero-meta-line .ml-item b { font-family: var(--mono); font-size: 18px; color: var(--text); font-weight: 600; }
+  .hero-meta-line .ml-item b.acc { color: var(--accent); }
+  .hero-meta-line .ml-item span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); margin-top: 4px; }
+  .hero-meta-line .vr { width: 1px; height: 32px; background: var(--border-2); }
+
+  /* PHONE FRAME */
+  .hero-visual { position: relative; height: 600px; display: flex; align-items: center; justify-content: center; }
+  @media (max-width: 980px) { .hero-visual { height: 580px; } }
+  .phone {
+    position: relative;
+    width: 280px; height: 580px;
+    border-radius: 44px;
+    background: #000;
+    padding: 8px;
+    box-shadow:
+      0 0 0 2px #1a2520,
+      0 40px 80px -20px rgba(0,229,160,0.25),
+      0 30px 60px -30px rgba(0,0,0,0.8),
+      inset 0 0 0 1px rgba(255,255,255,0.05);
+  }
+  .phone .notch {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    width: 96px; height: 28px; background: #000; border-radius: 14px; z-index: 3;
+  }
+  .phone-screen {
+    width: 100%; height: 100%; border-radius: 36px; overflow: hidden;
+    background: var(--bg-2);
+    position: relative;
+  }
+  .phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .phone.tilted { transform: rotate(-4deg); }
+
+  /* Hero phone callouts */
+  .callout {
+    position: absolute; z-index: 4;
+    background: rgba(15, 23, 20, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 12px 40px -10px rgba(0,0,0,0.6);
+    font-size: 12px;
+  }
+  .callout-1 {
+    top: 60px; left: -40px;
+    display: flex; align-items: center; gap: 10px;
+    border-color: rgba(0,229,160,0.4);
+  }
+  .callout-1 .ai-tag { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #052B20; display: grid; place-items: center; font-weight: 700; font-size: 11px; font-family: var(--mono); }
+  .callout-1 .ci-l { font-size: 10px; color: var(--text-3); letter-spacing: .08em; text-transform: uppercase; }
+  .callout-1 .ci-v { font-family: var(--mono); font-weight: 600; color: var(--accent); font-size: 13px; }
+  .callout-2 {
+    bottom: 100px; right: -50px;
+    width: 180px;
+  }
+  .callout-2 .c2-row { display: flex; justify-content: space-between; padding: 5px 0; font-family: var(--mono); }
+  .callout-2 .c2-row .l { color: var(--text-2); font-size: 11px; }
+  .callout-2 .c2-row .v { color: var(--accent); font-size: 11px; font-weight: 600; }
+  .callout-2 .c2-row .v.neg { color: var(--danger); }
+  .callout-2 .c2-head { font-size: 10px; color: var(--text-3); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+  @media (max-width: 540px) {
+    .callout-1 { left: -10px; top: 50px; padding: 10px; }
+    .callout-2 { right: -10px; width: 150px; bottom: 80px; }
+  }
+
+  /* trust strip */
+  .trust {
+    margin-top: 64px;
+    padding: 22px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 32px; flex-wrap: wrap;
+  }
+  .trust .tl { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--text-3); font-family: var(--mono); }
+  .trust-logos { display: flex; gap: 36px; flex-wrap: wrap; flex: 1; justify-content: space-around; }
+  .trust-logos span { font-family: var(--mono); font-weight: 600; font-size: 14px; letter-spacing: .04em; color: var(--text-2); }
+
+  /* ---------- SECTIONS ---------- */
+  section { position: relative; padding: 140px 0; }
+  @media (max-width: 720px) { section { padding: 88px 0; } }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; color: var(--accent); text-transform: uppercase; margin-bottom: 18px; }
+  .eyebrow::before { content: ""; width: 16px; height: 1px; background: var(--accent); }
+  .h2 {
+    font-size: clamp(34px, 4.4vw, 60px); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700;
+    margin: 0 0 18px; text-wrap: balance;
+  }
+  .h2 .ser { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--accent); letter-spacing: -0.02em; }
+  .sub {
+    font-size: clamp(15px, 1.15vw, 17px); color: var(--text-2); max-width: 620px;
+    text-wrap: pretty;
+  }
+  .section-head { margin-bottom: 80px; max-width: 720px; }
+  .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .section-head.center .sub { margin-left: auto; margin-right: auto; }
+
+  /* ---------- TOOLS — alternating rows ---------- */
+  .tools-list { display: flex; flex-direction: column; gap: 120px; }
+  @media (max-width: 720px) { .tools-list { gap: 80px; } }
+  .tool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  @media (max-width: 880px) { .tool-row { grid-template-columns: 1fr; gap: 40px; } }
+  .tool-row.flip .tr-text { order: 2; }
+  @media (max-width: 880px) { .tool-row.flip .tr-text { order: 0; } }
+  .tr-text .tnum { font-family: var(--mono); font-size: 12px; color: var(--text-3); letter-spacing: .12em; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .tr-text .tnum::after { content: ""; flex: 1; max-width: 80px; height: 1px; background: var(--border-2); }
+  .tr-text h3 { font-size: clamp(28px, 2.8vw, 40px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; margin: 0 0 18px; text-wrap: balance; }
+  .tr-text p { color: var(--text-2); font-size: 16px; line-height: 1.6; margin: 0 0 24px; max-width: 480px; }
+  .tr-feats { display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .tr-feats li { display: flex; gap: 12px; font-size: 14px; color: var(--text-2); align-items: center; }
+  .tr-feats li::before {
+    content: ""; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .tr-visual { position: relative; display: flex; align-items: center; justify-content: center; min-height: 520px; }
+  .tr-visual .phone { width: 248px; height: 510px; }
+  .tr-visual::before {
+    content: "";
+    position: absolute; inset: 10% 5%;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(0,229,160,0.12), transparent 70%);
+    z-index: 0;
+  }
+
+  /* ---------- STATS — asymmetric grid ---------- */
+  .stats-frame {
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    overflow: hidden; background: var(--bg-2);
+  }
+  .stats-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; grid-template-rows: auto auto; gap: 1px; background: var(--border); }
+  @media (max-width: 880px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .stats-grid { grid-template-columns: 1fr; } }
+  .stat { background: var(--bg-2); padding: 32px; position: relative; display: flex; flex-direction: column; gap: 12px; }
+  .stat.hero-stat {
+    grid-row: span 2;
+    padding: 40px;
+    background:
+      radial-gradient(80% 60% at 0% 100%, rgba(0,229,160,0.08), transparent 70%),
+      var(--bg-2);
+  }
+  @media (max-width: 880px) { .stat.hero-stat { grid-row: span 1; grid-column: span 2; } }
+  @media (max-width: 520px) { .stat.hero-stat { grid-column: span 1; } }
+  .stat .stat-tag { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .stat .num {
+    font-family: var(--sans); font-weight: 700; letter-spacing: -0.035em; line-height: 0.95;
+    font-size: clamp(40px, 4.2vw, 60px);
+    color: var(--text);
+  }
+  .stat.hero-stat .num { font-size: clamp(64px, 8vw, 112px); color: var(--accent); }
+  .stat .num sup { font-size: 0.5em; vertical-align: top; font-weight: 600; color: var(--accent); margin-left: 2px; }
+  .stat .label { color: var(--text-2); font-size: 14px; line-height: 1.5; margin-top: auto; }
+  .stat .period { display: block; color: var(--text-3); font-size: 11px; margin-top: 4px; font-family: var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+
+  .proof-strip {
+    margin-top: 32px; padding: 20px 24px; border: 1px solid var(--border);
+    border-radius: 16px; background: var(--bg-2);
+    display: flex; align-items: center; gap: 16px; color: var(--text-3); font-size: 13px;
+  }
+  .proof-strip .ph {
+    flex: 1; height: 64px; border-radius: 10px;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 6px, transparent 6px 12px);
+    border: 1px dashed var(--border-2);
+    display: grid; place-items: center; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  /* ---------- REVENUE ---------- */
+  .rev-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+  @media (max-width: 880px) { .rev-grid { grid-template-columns: 1fr; } }
+  .rev-card {
+    padding: 44px; border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg-2) 100%);
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    min-height: 320px;
+  }
+  .rev-card.featured {
+    background:
+      radial-gradient(80% 60% at 0% 0%, rgba(0,229,160,0.12), transparent 70%),
+      linear-gradient(180deg, var(--surface) 0%, var(--bg-2) 100%);
+    border-color: rgba(0,229,160,0.3);
+  }
+  .rev-card .rev-num { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-bottom: 28px; display: flex; align-items: center; gap: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  .rev-card .rev-num b { color: var(--accent); font-weight: 600; }
+  .rev-card h3 { font-size: 32px; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 14px; }
+  .rev-card p { margin: 0 0 28px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+  .price-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .price-chip {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,229,160,0.25);
+    background: rgba(0,229,160,0.06);
+    font-family: var(--mono); font-size: 13px; font-weight: 500;
+    color: var(--accent);
+    display: flex; flex-direction: column; line-height: 1.2;
+  }
+  .price-chip small { font-size: 10px; color: var(--text-3); margin-top: 4px; }
+  .brokers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+  .broker {
+    padding: 16px 18px; border: 1px solid var(--border-2); border-radius: 10px;
+    font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .04em;
+    color: var(--text); background: var(--bg-2);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .broker .b-pct { color: var(--accent); font-size: 11px; font-weight: 500; }
+
+  /* ---------- CALCULATOR ---------- */
+  .calc {
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg-2) 100%);
+    overflow: hidden;
+  }
+  .calc-top { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--border); }
+  @media (max-width: 820px) { .calc-top { grid-template-columns: 1fr; } }
+  .calc-tier { padding: 32px 28px; background: var(--surface); position: relative; }
+  .calc-tier h4 { margin: 0 0 4px; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+  .calc-tier h4 .tag { font-size: 10px; padding: 3px 7px; background: var(--accent-soft); color: var(--accent); border-radius: 4px; font-family: var(--mono); letter-spacing: .06em; font-weight: 600; }
+  .calc-tier .tier-base { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-bottom: 24px; letter-spacing: .06em; text-transform: uppercase; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 8px; font-weight: 500; }
+  .field-input {
+    display: flex; align-items: center; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0 14px; transition: border-color .15s, box-shadow .15s;
+  }
+  .field-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,160,0.12); }
+  .field-input span.cur { color: var(--text-3); font-family: var(--mono); font-size: 13px; }
+  .field-input input {
+    background: transparent; border: 0; outline: 0; flex: 1; padding: 13px 8px;
+    font-family: var(--mono); font-size: 15px; font-weight: 500;
+  }
+
+  .calc-result { padding: 36px; background: var(--bg); border-top: 1px solid var(--border); display: grid; grid-template-columns: 1.5fr 1fr; gap: 36px; align-items: stretch; }
+  @media (max-width: 820px) { .calc-result { grid-template-columns: 1fr; padding: 24px; gap: 24px; } }
+  .res-row { display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+  .res-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .res-row .rl { color: var(--text-2); font-size: 14px; }
+  .res-row .rv { font-family: var(--mono); font-size: 20px; font-weight: 500; }
+  .res-row.total .rl { color: var(--text); font-weight: 600; font-size: 15px; }
+  .res-row.total .rv { color: var(--accent); font-size: 32px; font-weight: 600; }
+  .res-side { padding: 28px; border-radius: 14px; background: linear-gradient(180deg, rgba(0,229,160,0.12), rgba(0,229,160,0.04)); border: 1px solid rgba(0,229,160,0.25); display: flex; flex-direction: column; }
+  .res-side .rs-l { font-size: 11px; color: var(--accent); font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .res-side .rs-v { font-family: var(--sans); font-weight: 700; letter-spacing: -0.02em; font-size: 44px; color: var(--text); margin: 8px 0 2px; line-height: 1; }
+  .res-side .rs-sub { font-size: 12px; color: var(--text-2); }
+  .res-side hr { border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 22px 0; }
+  .res-side .rs-payback { font-size: 13px; color: var(--text-2); margin-top: auto; }
+  .res-side .rs-payback b { font-family: var(--mono); color: var(--accent); font-size: 22px; display: block; margin-top: 6px; font-weight: 600; }
+  .calc-foot { padding: 18px 32px; font-size: 12px; color: var(--text-3); border-top: 1px solid var(--border); background: var(--bg-2); }
+
+  /* ---------- INCLUDED ---------- */
+  .inc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 980px) { .inc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .inc-grid { grid-template-columns: 1fr; } }
+  .inc {
+    padding: 32px 28px; border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg-2) 100%);
+    transition: border-color .25s, transform .25s;
+    display: flex; flex-direction: column;
+    min-height: 220px;
+  }
+  .inc:hover { border-color: rgba(0,229,160,0.3); transform: translateY(-3px); }
+  .inc-ico {
+    width: 44px; height: 44px; border-radius: 11px;
+    background: var(--accent-soft); display: grid; place-items: center;
+    margin-bottom: 22px; border: 1px solid rgba(0,229,160,0.2);
+  }
+  .inc-ico svg { width: 22px; height: 22px; color: var(--accent); }
+  .inc h3 { margin: 0 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .inc p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.55; }
+  .inc .inc-num { margin-top: auto; padding-top: 22px; font-family: var(--mono); font-size: 11px; color: var(--text-3); letter-spacing: .12em; }
+
+  /* ---------- FAQ ---------- */
+  .faq { max-width: 860px; margin: 0 auto; border-top: 1px solid var(--border); }
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-item summary {
+    list-style: none; cursor: pointer; padding: 28px 0;
+    display: flex; align-items: center; gap: 20px; font-size: 19px; font-weight: 500; letter-spacing: -0.012em;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary .qn { font-family: var(--mono); font-size: 12px; color: var(--text-3); flex-shrink: 0; width: 32px; }
+  .faq-item summary .qt { flex: 1; }
+  .faq-item summary .plus {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-2);
+    display: grid; place-items: center; flex-shrink: 0; transition: transform .2s, background .2s, color .2s;
+    color: var(--text-2);
+  }
+  .faq-item[open] summary .plus { transform: rotate(45deg); background: var(--accent); color: #052B20; border-color: var(--accent); }
+  .faq-item summary .plus svg { width: 12px; height: 12px; }
+  .faq-item .ans { padding: 0 64px 32px 52px; color: var(--text-2); font-size: 15px; line-height: 1.7; max-width: 720px; }
+  .faq-item .ans .todo { color: var(--text-3); font-style: italic; font-size: 13px; }
+  @media (max-width: 540px) { .faq-item .ans { padding: 0 0 28px 0; } .faq-item summary .qn { display: none; } }
+
+  /* ---------- FORM ---------- */
+  .form-section { background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .form-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  @media (max-width: 900px) { .form-wrap { grid-template-columns: 1fr; gap: 40px; } }
+  .form-side .h2 { margin-bottom: 18px; }
+  .form-side .sub { margin-bottom: 36px; }
+  .form-list { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; padding: 0; list-style: none; }
+  .form-list li { display: flex; gap: 14px; color: var(--text-2); font-size: 14px; align-items: flex-start; }
+  .form-list li::before { content: ""; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--accent); margin-top: 1px; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2300E5A0' stroke-width='2'><path d='M2 6l3 3 5-6'/></svg>"); background-position: center; background-repeat: no-repeat; background-size: 11px; }
+
+  .form {
+    padding: 36px; border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .form .field { margin-bottom: 18px; }
+  .form .field label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 8px; font-weight: 500; }
+  .form .field label .req { color: var(--accent); }
+  .form input, .form select, .form textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 14px; font-size: 15px; outline: 0;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .form input:focus, .form select:focus, .form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,160,0.12); }
+  .form textarea { resize: vertical; min-height: 100px; font-family: inherit; }
+  .form select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2393A69C' stroke-width='1.5'><path d='M1 1l5 5 5-5'/></svg>"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  .form .btn { width: 100%; margin-top: 6px; }
+  .form .disclaim { margin-top: 14px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+
+  .form-success { display: none; padding: 40px 24px; text-align: center; }
+  .form-success.show { display: block; }
+  .form-success .check {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #052B20;
+    display: grid; place-items: center; margin: 0 auto 18px;
+  }
+  .form-success h3 { margin: 0 0 8px; font-size: 22px; }
+  .form-success p { margin: 0; color: var(--text-2); }
+
+  /* ---------- FOOTER ---------- */
+  footer { padding: 64px 0 36px; }
+  .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  @media (max-width: 820px) { .foot-grid { grid-template-columns: 1fr 1fr; gap: 36px; } }
+  @media (max-width: 520px) { .foot-grid { grid-template-columns: 1fr; } }
+  .foot-col h5 { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--text-3); margin: 0 0 18px; font-weight: 600; font-family: var(--mono); }
+  .foot-col a, .foot-col .item { display: block; color: var(--text-2); font-size: 14px; padding: 6px 0; transition: color .15s; }
+  .foot-col a:hover { color: var(--text); }
+  .foot-col p { margin: 14px 0 0; color: var(--text-2); font-size: 14px; max-width: 280px; line-height: 1.6; }
+  .foot-bottom { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 12px; font-family: var(--mono); letter-spacing: .04em; }
+
+  /* ---------- REVEAL ---------- */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal-d1 { transition-delay: .08s; } .reveal-d2 { transition-delay: .16s; } .reveal-d3 { transition-delay: .24s; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+  /* mobile nav drawer */
+  .drawer { position: fixed; inset: var(--header-h) 0 0 0; background: var(--bg); z-index: 49; padding: 28px; transform: translateY(-100%); transition: transform .25s; }
+  .drawer.open { transform: none; }
+  .drawer a { display: block; padding: 16px 0; font-size: 18px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .drawer .btn { width: 100%; margin-top: 24px; }
+  .drawer .lang-switch { display: inline-flex; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span><b>BTC/USDT</b> 68 240.15 <em class="up">+2.84%</em></span>
+    <span class="dot"></span>
+    <span><b>ETH/USDT</b> 3 540.20 <em class="up">+4.20%</em></span>
+    <span class="dot"></span>
+    <span><b>EUR/USD</b> 1.0842 <em class="up">+0.40%</em></span>
+    <span class="dot"></span>
+    <span><b>XAU/USD</b> 2 376.50 <em class="dn">−0.80%</em></span>
+    <span class="dot"></span>
+    <span><b>SOL/USDT</b> 162.40 <em class="up">+6.80%</em></span>
+    <span class="dot"></span>
+    <span><b>GBP/USD</b> 1.2640 <em class="up">+0.18%</em></span>
+    <span class="dot"></span>
+    <span><b>USD/JPY</b> 156.20 <em class="dn">−0.30%</em></span>
+    <span class="dot"></span>
+    <span><b>BTC/USDT</b> 68 240.15 <em class="up">+2.84%</em></span>
+    <span class="dot"></span>
+    <span><b>ETH/USDT</b> 3 540.20 <em class="up">+4.20%</em></span>
+    <span class="dot"></span>
+    <span><b>EUR/USD</b> 1.0842 <em class="up">+0.40%</em></span>
+  </div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header class="header" data-screen-label="Header">
+  <div class="container header-inner">
+    <a href="#" class="logo" aria-label="RBHOOD AI">
+      <img src="assets/logo.png" alt="" />
+      <span class="wm">RBHOOD <em>AI</em></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#tools">Мүмкіндіктер</a>
+      <a href="#stats">Сандар</a>
+      <a href="#calc">Калькулятор</a>
+      <a href="#included">Не кіреді</a>
+      <a href="#faq">Сұрақтар</a>
+    </nav>
+    <div class="header-right">
+      <div class="lang-switch" role="tablist" aria-label="Language">
+        <button class="active" data-lang="kk">ҚАЗ</button>
+        <button data-lang="ru">РУС</button>
+      </div>
+      <a href="#form" class="btn btn-primary">Франшиза алу
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <button class="menu-toggle" aria-label="Menu" id="menuToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="drawer" id="drawer">
+  <a href="#tools">Мүмкіндіктер</a>
+  <a href="#stats">Сандар</a>
+  <a href="#calc">Калькулятор</a>
+  <a href="#included">Не кіреді</a>
+  <a href="#faq">Сұрақтар</a>
+  <a href="#form" class="btn btn-primary btn-lg">Франшиза алу</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" data-screen-label="01 Hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <span class="badge reveal"><span class="pill">№1</span> ИИ-трейдингтегі франшиза <span class="dot" style="margin-left:6px;"></span></span>
+        <h1 class="h1 reveal reveal-d1">Трейдерлерге арналған AI-платформаны <span class="accent"><span class="ser">өз брендіңізбен</span></span> іске қосыңыз</h1>
+        <p class="hero-sub reveal reveal-d2">AI-сигналдары, копитрейдинг және оқыту бар дайын платформа. Барлық техникалық бөлігін біз аламыз — сіз жазылым мен брокерлік комиссиядан табыс табасыз.</p>
+        <div class="hero-cta-row reveal reveal-d3">
+          <a href="#form" class="btn btn-primary btn-lg">Серіктес болу
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#calc" style="font-size:14px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>
+            ROI калькуляторы
+          </a>
+        </div>
+        <div class="hero-meta-line reveal reveal-d3">
+          <div class="ml-item"><b>2 000+</b><span>қолданушы</span></div>
+          <div class="vr"></div>
+          <div class="ml-item"><b class="acc">$40K+</b><span>Exness · 3 ай</span></div>
+          <div class="vr"></div>
+          <div class="ml-item"><b>500+</b><span>ақылы жазылым</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal reveal-d2">
+        <div class="callout callout-1">
+          <div class="ai-tag">AI</div>
+          <div>
+            <div class="ci-l">XAUUSD signal</div>
+            <div class="ci-v">62% · SELL</div>
+          </div>
+        </div>
+        <div class="callout callout-2">
+          <div class="c2-head">Бүгінгі сигналдар</div>
+          <div class="c2-row"><span class="l">ETH/USDT</span><span class="v">+4.20%</span></div>
+          <div class="c2-row"><span class="l">SOL/USDT</span><span class="v">+6.80%</span></div>
+          <div class="c2-row"><span class="l">EUR/USD</span><span class="v">+0.40%</span></div>
+          <div class="c2-row"><span class="l">XAU/USD</span><span class="v neg">−0.80%</span></div>
+        </div>
+
+        <div class="phone tilted">
+          <div class="notch"></div>
+          <div class="phone-screen">
+            <img src="assets/screen-ai.png" alt="RBHOOD AI — AI analysis screen" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- trust strip -->
+    <div class="trust reveal">
+      <span class="tl">Қосылған брокерлер</span>
+      <div class="trust-logos">
+        <span>EXNESS</span>
+        <span>FX&nbsp;PRO</span>
+        <span>ROBOFOREX</span>
+        <span>XM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section id="tools" data-screen-label="02 Tools">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Платформа</span>
+      <h2 class="h2">Сіздің клиенттеріңіз <span class="ser">не алады</span></h2>
+      <p class="sub">Бір платформада төрт негізгі құрал. Әрқайсысы — ROI-ға тікелей әсер ететін, нақты қолданылып жатқан модуль.</p>
+    </div>
+
+    <div class="tools-list">
+      <!-- TOOL 1: AI ANALYSIS -->
+      <div class="tool-row reveal">
+        <div class="tr-text">
+          <div class="tnum">01 — Сигналдар</div>
+          <h3>20 секундта AI-талдау</h3>
+          <p>Жасанды интеллект нарықты талдап, кіру нүктесі, стоп-лосс және тейк-профит бар дайын сауда сигналын береді. Қолданушы тек басады — қалғаны автоматты.</p>
+          <ul class="tr-feats">
+            <li>Forex, Crypto және Акциялар бойынша</li>
+            <li>Әр сигналда AI сенімділік пайызы</li>
+            <li>BUY / SELL · нақты деңгейлермен</li>
+          </ul>
+        </div>
+        <div class="tr-visual">
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="phone-screen"><img src="assets/screen-ai.png" alt="AI analysis" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOOL 2: COURSES (placeholder — no screenshot provided) -->
+      <div class="tool-row flip reveal">
+        <div class="tr-visual">
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="phone-screen"><img src="assets/screen-courses.png" alt="Courses" /></div>
+          </div>
+        </div>
+        <div class="tr-text">
+          <div class="tnum">02 — Курстар</div>
+          <h3>Трейдинг бойынша бейне-курстар</h3>
+          <p>Негіздерден бастап күрделі стратегияларға дейінгі құрылымдалған курс. Жаңадан бастаушыларға да, тәжірибелі трейдерлерге де жарайды.</p>
+          <ul class="tr-feats">
+            <li>12+ модуль · 80+ сабақ</li>
+            <li>Прогресс пен тестілеу</li>
+            <li>Орыс және қазақ тілдерінде</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- TOOL 3: CALENDAR -->
+      <div class="tool-row reveal">
+        <div class="tr-text">
+          <div class="tnum">03 — Күнтізбе</div>
+          <h3>Экономикалық күнтізбе</h3>
+          <p>Нақты уақыттағы маңызды нарық оқиғалары мен олардың құралдарға әсерінің болжамы. Сүзгі, маңыздылық рейтингі, ел бойынша.</p>
+          <ul class="tr-feats">
+            <li>30+ ел · ел туын белгілеу</li>
+            <li>3 деңгейлі маңыздылық рейтингі</li>
+            <li>Факт vs Болжам vs Алдыңғы</li>
+          </ul>
+        </div>
+        <div class="tr-visual">
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="phone-screen"><img src="assets/screen-news.png" alt="Economic calendar" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOOL 4: COPYTRADING (use profile screen as proxy) -->
+      <div class="tool-row flip reveal">
+        <div class="tr-visual">
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="phone-screen"><img src="assets/screen-copytrade.png" alt="Copytrading dashboard" /></div>
+          </div>
+        </div>
+        <div class="tr-text">
+          <div class="tnum">04 — Копитрейдинг</div>
+          <h3>AI-копитрейдинг</h3>
+          <p>ИИ барлық сигналдарды сүзіп, ең жақсыларын таңдап, автоматты сауда жасайды. Қолданушы өз қатысуынсыз табыс табады.</p>
+          <ul class="tr-feats">
+            <li>Жазылым деңгейіне қарай шектеулер</li>
+            <li>Risk-management автоматты түрде</li>
+            <li>Брокер кабинетімен тікелей байланыс</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section id="stats" style="background: var(--bg-2);" data-screen-label="03 Stats">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Дәлелдер · 3 ай</span>
+      <h2 class="h2">Платформа қазірдің өзінде <span class="ser">табыс әкелуде</span></h2>
+      <p class="sub">Соңғы 3 айдағы нақты көрсеткіштер. Алыпсатарлық емес — жұмыс істеп тұрған пилот.</p>
+    </div>
+
+    <div class="stats-frame reveal">
+      <div class="stats-grid">
+        <div class="stat hero-stat">
+          <span class="stat-tag">— Брокер комиссиясы #1</span>
+          <div class="num">$40K<sup>+</sup></div>
+          <div class="label">Exness комиссиясы<span class="period">соңғы 3 айда</span></div>
+        </div>
+        <div class="stat">
+          <span class="stat-tag">Қауымдастық</span>
+          <div class="num">2 000<sup>+</sup></div>
+          <div class="label">Белсенді қолданушы<span class="period">барлық уақытта</span></div>
+        </div>
+        <div class="stat">
+          <span class="stat-tag">Айналым</span>
+          <div class="num">500<sup>+</sup></div>
+          <div class="label">Ақылы жазылым<span class="period">ағымдағы</span></div>
+        </div>
+        <div class="stat">
+          <span class="stat-tag">Тікелей табыс</span>
+          <div class="num">6M ₸</div>
+          <div class="label">Жазылым табысы<span class="period">3 ай</span></div>
+        </div>
+        <div class="stat" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:end;">
+          <div>
+            <span class="stat-tag" style="margin-bottom:12px;display:block;">FX PRO</span>
+            <div class="num" style="font-size:clamp(28px,3vw,40px);">$3.5K<sup>+</sup></div>
+          </div>
+          <div>
+            <span class="stat-tag" style="margin-bottom:12px;display:block;">Roboforex</span>
+            <div class="num" style="font-size:clamp(28px,3vw,40px);">$2.5K<sup>+</sup></div>
+          </div>
+          <div class="label" style="grid-column:span 2;margin-top:8px;">Қосымша брокер комиссиялары<span class="period">3 ай</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-strip reveal">
+      <div class="ph">Брокер кабинеті · комиссия скриншоты</div>
+      <div class="ph">Платформа дашборды</div>
+      <div class="ph">Жазылым статистикасы</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVENUE ============ -->
+<section data-screen-label="04 Revenue">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Монетизация</span>
+      <h2 class="h2">Табыстың <span class="ser">екі көзі</span></h2>
+      <p class="sub">Бір өнім — екі параллель ақша ағыны. Бір клиент жазылым алады және сауда жасайды.</p>
+    </div>
+
+    <div class="rev-grid">
+      <div class="rev-card featured reveal">
+        <div class="rev-num"><b>01</b> Тікелей табыс</div>
+        <h3>Жазылымдар</h3>
+        <p>Бағаны өзіңіз белгілейсіз. LLM құнынан кейінгі таза табыс — сіздікі. Үш тариф деңгейі: жалпы нарыққа да, премиум сегментке де.</p>
+        <div class="price-chips">
+          <div class="price-chip">Start <small>4 990 ₸ / ай</small></div>
+          <div class="price-chip">Pro <small>9 990 ₸ / ай</small></div>
+          <div class="price-chip">Premium <small>29 990 ₸ / ай</small></div>
+        </div>
+      </div>
+
+      <div class="rev-card reveal reveal-d1">
+        <div class="rev-num"><b>02</b> Серіктестік</div>
+        <h3>Брокерлік комиссиялар</h3>
+        <p>Қосылған брокерлер арқылы клиенттер айналымынан пайыз алыңыз. Толық автоматты есеп — есеп-шотыңызға тікелей түседі.</p>
+        <div class="brokers">
+          <div class="broker"><span>EXNESS</span><span class="b-pct">$40K+</span></div>
+          <div class="broker"><span>FX PRO</span><span class="b-pct">$3.5K+</span></div>
+          <div class="broker"><span>ROBOFOREX</span><span class="b-pct">$2.5K+</span></div>
+          <div class="broker"><span>XM</span><span class="b-pct">live</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CALCULATOR ============ -->
+<section id="calc" style="background: var(--bg-2);" data-screen-label="05 Calculator">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">ROI</span>
+      <h2 class="h2">Өтелу <span class="ser">калькуляторы</span></h2>
+      <p class="sub">Өз платформаңызда қанша табатыныңызды есептеңіз. Сандарды өзгертіп, нақты ROI-ды көріңіз.</p>
+    </div>
+
+    <div class="calc reveal" id="calculator">
+      <div class="calc-top">
+        <div class="calc-tier" data-tier>
+          <h4>Базалық <span class="tag">BASIC</span></h4>
+          <div class="tier-base">негізгі тариф</div>
+          <div class="field"><label>Бағасы / ай</label><div class="field-input"><span class="cur">$</span><input type="number" data-price value="10" min="0" /></div></div>
+          <div class="field"><label>LLM өзіндік құны / ай</label><div class="field-input"><span class="cur">$</span><input type="number" data-cost value="2" min="0" step="0.1" /></div></div>
+          <div class="field"><label>Жазылушылар саны</label><div class="field-input"><input type="number" data-subs value="120" min="0" /></div></div>
+        </div>
+        <div class="calc-tier" data-tier>
+          <h4>Pro <span class="tag">PRO</span></h4>
+          <div class="tier-base">орта тариф</div>
+          <div class="field"><label>Бағасы / ай</label><div class="field-input"><span class="cur">$</span><input type="number" data-price value="20" min="0" /></div></div>
+          <div class="field"><label>LLM өзіндік құны / ай</label><div class="field-input"><span class="cur">$</span><input type="number" data-cost value="4" min="0" step="0.1" /></div></div>
+          <div class="field"><label>Жазылушылар саны</label><div class="field-input"><input type="number" data-subs value="50" min="0" /></div></div>
+        </div>
+        <div class="calc-tier" data-tier>
+          <h4>Premium <span class="tag">PREMIUM</span></h4>
+          <div class="tier-base">премиум тариф</div>
+          <div class="field"><label>Бағасы / ай</label><div class="field-input"><span class="cur">$</span><input type="number" data-price value="60" min="0" /></div></div>
+          <div class="field"><label>LLM өзіндік құны / ай</label><div class="field-input"><span class="cur">$</span><input type="number" data-cost value="8" min="0" step="0.1" /></div></div>
+          <div class="field"><label>Жазылушылар саны</label><div class="field-input"><input type="number" data-subs value="8" min="0" /></div></div>
+        </div>
+      </div>
+
+      <div class="calc-result">
+        <div>
+          <div class="res-row"><span class="rl">Айлық кіріс</span><span class="rv" id="rev">$0</span></div>
+          <div class="res-row"><span class="rl">LLM шығындары</span><span class="rv" id="cost" style="color:var(--danger)">−$0</span></div>
+          <div class="res-row total"><span class="rl">Айлық таза табыс</span><span class="rv" id="net">$0</span></div>
+        </div>
+        <div class="res-side">
+          <div class="rs-l">Франшиза құны</div>
+          <div class="rs-v">$3 000</div>
+          <div class="rs-sub">бір реттік · роялтисіз</div>
+          <hr />
+          <div class="rs-payback">Франшизаның өтелуі<b id="payback">3 ай</b></div>
+        </div>
+      </div>
+
+      <div class="calc-foot">Бағалар АҚШ долларында. Жұмыс істеп тұрған платформадағы тарифтер — 4 990 / 9 990 / 29 990 ₸.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INCLUDED ============ -->
+<section id="included" data-screen-label="06 Included">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Жинақ</span>
+      <h2 class="h2">Франшизаға <span class="ser">не кіреді</span></h2>
+      <p class="sub">Іске қосу үшін қажетінің бәрін береміз. Сіз — өз нарығыңызбен жұмыс істейсіз.</p>
+    </div>
+
+    <div class="inc-grid">
+      <div class="inc reveal">
+        <div class="inc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Дайын софт</h3>
+        <p>Сіздің брендіңізбен толық платформа. 4 модуль баптаулы.</p>
+        <div class="inc-num">01</div>
+      </div>
+      <div class="inc reveal reveal-d1">
+        <div class="inc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l18-5v12L3 13v-2zM11.6 16.8a3 3 0 11-5.8-1.6"/></svg></div>
+        <h3>Жарнама пакеттері</h3>
+        <p>Тексерілген креативтер мен воронкалар.</p>
+        <div class="inc-num">02</div>
+      </div>
+      <div class="inc reveal reveal-d2">
+        <div class="inc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg></div>
+        <h3>Техникалық бөлік бізде</h3>
+        <p>Хостинг, қауіпсіздік, интеграциялар.</p>
+        <div class="inc-num">03</div>
+      </div>
+      <div class="inc reveal reveal-d3">
+        <div class="inc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3>24/7 қолдау</h3>
+        <p>Жеке менеджер және техникалық команда.</p>
+        <div class="inc-num">04</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" style="background: var(--bg-2);" data-screen-label="07 FAQ">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h2">Жиі қойылатын <span class="ser">сұрақтар</span></h2>
+    </div>
+
+    <div class="faq reveal">
+      <details class="faq-item">
+        <summary><span class="qn">01</span><span class="qt">Платформаны іске қосу қанша уақыт алады?</span><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="ans">Орташа 7–14 жұмыс күні. Бренд элементтерін алғаннан кейін біз платформаны сіздің доменіңізге орналастырып, барлық төрт модульді конфигурациялаймыз. <span class="todo">[нақты SLA — клиент бекітеді]</span></div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="qn">02</span><span class="qt">Трейдингте тәжірибе керек пе?</span><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="ans">Иә, біз профильді трейдинг сарапшыларын іздейміз — өз қауымдастығы немесе тәжірибесі бар адамдарды. Сіз клиенттерге өнімді жеткізіп қана қоймай, бренд ретінде сенім тудыруыңыз керек.</div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="qn">03</span><span class="qt">Роялти немесе жасырын төлемдер бар ма?</span><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="ans">Жоқ. Франшиза құны — бір реттік $3 000. Роялти жоқ. Сіз LLM өзіндік құнын ғана төлейсіз — ол шамамен жазылым бағасының 20%. <span class="todo">[қосымша шарттар — клиент бекітеді]</span></div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="qn">04</span><span class="qt">Қандай брокерлермен жұмыс істейсіздер?</span><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="ans">Exness, FX PRO, Roboforex, XM — қазір қосылған. Сіздің нарығыңыз үшін қосымша серіктестер ашамыз. <span class="todo">[комиссия % — клиент бекітеді]</span></div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="qn">05</span><span class="qt">Маркетингпен көмектесесіздер ме?</span><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="ans">Иә. Сіз тексерілген креативтер, воронкалар және трафик стратегиясын аласыз. <span class="todo">[маркетинг пакетінің көлемі — клиент бекітеді]</span></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORM ============ -->
+<section id="form" class="form-section" data-screen-label="08 Form">
+  <div class="container">
+    <div class="form-wrap">
+      <div class="form-side reveal">
+        <span class="eyebrow">Өтінім</span>
+        <h2 class="h2">Франшиза шарттарын <span class="ser">алу</span></h2>
+        <p class="sub">Толық ақпарат жіберіп, платформаны көрсетеміз. 24 сағат ішінде жауап береміз.</p>
+        <ul class="form-list">
+          <li>Жеке демо · сіздің ыңғайлы уақытыңызда</li>
+          <li>Қаржы моделі · сіздің нарығыңызға бейімделген</li>
+          <li>Іске қосу жоспары · 14 күнге дейін</li>
+          <li>Тарифтер мен брокер келісімдерінің толық мәтіні</li>
+        </ul>
+      </div>
+
+      <form class="form reveal reveal-d1" id="leadForm" novalidate>
+        <div id="formFields">
+          <div class="field"><label>Сіздің атыңыз <span class="req">*</span></label><input type="text" name="name" required placeholder="Мысалы, Алмас" /></div>
+          <div class="field"><label>Телефон немесе WhatsApp <span class="req">*</span></label><input type="tel" name="phone" required placeholder="+7 ___ ___ __ __" /></div>
+          <div class="field"><label>Telegram <span style="color:var(--text-3);font-size:11px;">(міндетті емес)</span></label><input type="text" name="telegram" placeholder="@username" /></div>
+          <div class="field"><label>Трейдингтегі тәжірибе</label>
+            <select name="experience">
+              <option>Тәжірибе жоқ</option><option>Жаңадан бастаушы</option><option>Орташа деңгей</option><option>Сарапшы</option>
+            </select>
+          </div>
+          <div class="field"><label>Хабарлама <span style="color:var(--text-3);font-size:11px;">(міндетті емес)</span></label><textarea name="message" placeholder="Сіздің сұрақтарыңыз немесе нарық туралы мәлімет..."></textarea></div>
+          <button type="submit" class="btn btn-primary btn-lg">Өтінім жіберу
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <p class="disclaim">Түймені басу арқылы сіз дербес деректерді өңдеуге келісім бересіз.</p>
+        </div>
+        <div class="form-success" id="formSuccess">
+          <div class="check"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+          <h3>Өтінім қабылданды</h3>
+          <p>24 сағат ішінде сізбен байланысамыз.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer data-screen-label="09 Footer">
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a href="#" class="logo">
+          <img src="assets/logo.png" alt="" />
+          <span class="wm">RBHOOD <em>AI</em></span>
+        </a>
+        <p>Трейдерлерге арналған AI-платформа франшизасы. Дайын өнім, техникалық қолдау, екі ақша ағыны.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Платформа</h5>
+        <a href="#tools">Мүмкіндіктер</a>
+        <a href="#stats">Сандар</a>
+        <a href="#calc">Калькулятор</a>
+        <a href="#included">Не кіреді</a>
+      </div>
+      <div class="foot-col">
+        <h5>Байланыс</h5>
+        <a href="tel:+77000000000">+7 700 000 00 00</a>
+        <a href="mailto:hello@rbhood.ai">hello@rbhood.ai</a>
+        <a href="https://t.me/rbhood" target="_blank" rel="noopener">@rbhood</a>
+      </div>
+      <div class="foot-col">
+        <h5>Құжаттар</h5>
+        <a href="#">Құпиялылық саясаты</a>
+        <a href="#">Жария оферта</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 RBHOOD AI</span>
+      <span>KZ / RU</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const I18N = {
+    ru: {
+      'nav.features': 'Возможности', 'nav.numbers': 'Цифры', 'nav.calc': 'Калькулятор', 'nav.included': 'Что входит', 'nav.faq': 'FAQ',
+      'cta.franchise': 'Получить франшизу',
+      'hero.badge': 'Франшиза №1 в AI-трейдинге',
+      'hero.h1.1': 'Запустите AI-платформу для трейдеров', 'hero.h1.accent': 'под своим брендом',
+      'hero.sub': 'Готовая платформа с AI-сигналами, копитрейдингом и обучением. Техническая часть — на нас. Вы зарабатываете на подписке и брокерской комиссии.',
+      'hero.cta': 'Стать партнёром', 'hero.calc': 'ROI калькулятор',
+      'hero.m1': 'пользователей', 'hero.m2': 'Exness · 3 мес', 'hero.m3': 'платных подписок',
+      'trust.l': 'Подключённые брокеры',
+      'tools.eye': 'Платформа', 'tools.h1': 'Что получают', 'tools.h2': 'ваши клиенты',
+      'tools.sub': 'Четыре ключевых инструмента на одной платформе. Каждый напрямую влияет на ROI.',
+      't1.tag': '01 — Сигналы', 't1.h': 'AI-анализ за 20 секунд', 't1.p': 'Искусственный интеллект анализирует рынок и даёт готовый торговый сигнал с точкой входа, стоп-лоссом и тейк-профитом.',
+      't1.f1': 'Forex, Crypto и Акции', 't1.f2': 'AI confidence % на каждом сигнале', 't1.f3': 'BUY / SELL · с конкретными уровнями',
+      't2.tag': '02 — Курсы', 't2.h': 'Видео-курсы по трейдингу', 't2.p': 'Структурированный курс от основ до сложных стратегий. Подходит и новичкам, и опытным трейдерам.',
+      't2.f1': '12+ модулей · 80+ уроков', 't2.f2': 'Прогресс и тестирование', 't2.f3': 'На русском и казахском',
+      't3.tag': '03 — Календарь', 't3.h': 'Экономический календарь', 't3.p': 'Важные рыночные события в реальном времени и прогноз их влияния на инструменты.',
+      't3.f1': '30+ стран · флаги стран', 't3.f2': '3-уровневый рейтинг важности', 't3.f3': 'Факт vs Прогноз vs Предыдущее',
+      't4.tag': '04 — Копитрейдинг', 't4.h': 'AI-копитрейдинг', 't4.p': 'ИИ фильтрует все сигналы, отбирает лучшие и торгует автоматически. Клиент получает доход без участия.',
+      't4.f1': 'Лимиты по уровню подписки', 't4.f2': 'Risk-management автоматически', 't4.f3': 'Прямая связь с кабинетом брокера',
+      'stats.eye': 'Доказательства · 3 мес', 'stats.h1': 'Платформа уже', 'stats.h2': 'приносит доход',
+      'stats.sub': 'Реальные показатели за последние 3 месяца. Не теория — действующий пилот.',
+      'hs.tag': '— Брокерская комиссия #1', 'hs.l': 'Комиссия Exness', 'hs.p': 'последние 3 месяца',
+      's1.tag': 'Сообщество', 's1.l': 'Активных пользователей', 's1.p': 'за всё время',
+      's2.tag': 'Оборот', 's2.l': 'Платных подписок', 's2.p': 'актуально',
+      's3.tag': 'Прямой доход', 's3.l': 'Доход с подписок', 's3.p': '3 месяца',
+      's4.l': 'Дополнительные брокерские комиссии', 's4.p': '3 месяца',
+      'proof.1': 'Кабинет брокера · комиссия', 'proof.2': 'Дашборд платформы', 'proof.3': 'Статистика подписок',
+      'rev.eye': 'Монетизация', 'rev.h1': 'Два', 'rev.h2': 'источника дохода',
+      'rev.sub': 'Один продукт — два параллельных денежных потока. Один клиент платит подписку и торгует.',
+      'rev1.tag': '01 Прямой доход', 'rev1.h': 'Подписки', 'rev1.p': 'Цену устанавливаете вы сами. Чистый доход после стоимости LLM — ваш. Три тарифа: для массового рынка и премиум-сегмента.',
+      'rev2.tag': '02 Партнёрство', 'rev2.h': 'Брокерские комиссии', 'rev2.p': 'Получайте процент от оборота клиентов через подключённых брокеров. Полностью автоматический учёт.',
+      'calc.eye': 'ROI', 'calc.h1': 'Калькулятор', 'calc.h2': 'окупаемости',
+      'calc.sub': 'Посчитайте, сколько вы заработаете на своей платформе. Меняйте цифры — видите реальный ROI.',
+      'tier.basic': 'Базовый', 'tier.basic.s': 'базовый тариф',
+      'tier.pro': 'Pro', 'tier.pro.s': 'средний тариф',
+      'tier.premium': 'Premium', 'tier.premium.s': 'премиум тариф',
+      'fld.price': 'Цена / мес', 'fld.cost': 'LLM-стоимость / мес', 'fld.subs': 'Подписчиков',
+      'res.rev': 'Месячный доход', 'res.cost': 'Расходы на LLM', 'res.net': 'Чистая прибыль / мес',
+      'fr.price.l': 'Стоимость франшизы', 'fr.price.s': 'одноразово · без роялти',
+      'payback.l': 'Окупаемость франшизы',
+      'calc.foot': 'Цены в долларах США. Тарифы на действующей платформе — 4 990 / 9 990 / 29 990 ₸.',
+      'inc.eye': 'Пакет', 'inc.h1': 'Что входит', 'inc.h2': 'во франшизу',
+      'inc.sub': 'Всё необходимое для запуска. Вы работаете со своим рынком.',
+      'i1.h': 'Готовый софт', 'i1.p': 'Полная платформа под вашим брендом. 4 модуля настроены.',
+      'i2.h': 'Рекламные пакеты', 'i2.p': 'Проверенные креативы и воронки.',
+      'i3.h': 'Техника на нас', 'i3.p': 'Хостинг, безопасность, интеграции.',
+      'i4.h': 'Поддержка 24/7', 'i4.p': 'Личный менеджер и техническая команда.',
+      'faq.eye': 'FAQ', 'faq.h1': 'Частые', 'faq.h2': 'вопросы',
+      'faq.q1': 'Сколько времени занимает запуск платформы?', 'faq.a1': 'В среднем 7–14 рабочих дней. После получения брендинга мы разворачиваем платформу на вашем домене и конфигурируем все четыре модуля.',
+      'faq.q2': 'Нужен ли опыт в трейдинге?', 'faq.a2': 'Да, мы ищем профильных экспертов по трейдингу — с уже сложившимся сообществом или опытом. Вы должны не просто доставить продукт, но и создать доверие к бренду.',
+      'faq.q3': 'Есть ли роялти или скрытые платежи?', 'faq.a3': 'Нет. Стоимость франшизы — одноразово $3 000. Роялти нет. Вы оплачиваете только себестоимость LLM — это примерно 20% от цены подписки.',
+      'faq.q4': 'С какими брокерами работаете?', 'faq.a4': 'Exness, FX PRO, Roboforex, XM — подключены сейчас. Для вашего рынка можем открыть дополнительных партнёров.',
+      'faq.q5': 'Помогаете ли с маркетингом?', 'faq.a5': 'Да. Вы получаете проверенные креативы, воронки и стратегию трафика.',
+      'form.eye': 'Заявка', 'form.h1': 'Получить условия', 'form.h2': 'франшизы',
+      'form.sub': 'Отправьте данные — покажем платформу. Ответим в течение 24 часов.',
+      'form.l1': 'Личное демо · в удобное время', 'form.l2': 'Финансовая модель · адаптированная под рынок',
+      'form.l3': 'План запуска · до 14 дней', 'form.l4': 'Тарифы и брокерские соглашения полностью',
+      'f.name': 'Ваше имя', 'f.name.ph': 'Например, Алмас',
+      'f.phone': 'Телефон или WhatsApp', 'f.phone.ph': '+7 ___ ___ __ __',
+      'f.tg': 'Telegram', 'f.tg.opt': '(необязательно)', 'f.tg.ph': '@username',
+      'f.exp': 'Опыт в трейдинге',
+      'f.exp.1': 'Нет опыта', 'f.exp.2': 'Новичок', 'f.exp.3': 'Средний уровень', 'f.exp.4': 'Эксперт',
+      'f.msg': 'Сообщение', 'f.msg.opt': '(необязательно)', 'f.msg.ph': 'Ваши вопросы или информация о рынке...',
+      'f.submit': 'Отправить заявку',
+      'f.disc': 'Нажимая на кнопку, вы соглашаетесь с обработкой персональных данных.',
+      'success.h': 'Заявка принята', 'success.p': 'Свяжемся с вами в течение 24 часов.',
+      'foot.brand': 'Франшиза AI-платформы для трейдеров. Готовый продукт, техподдержка, два потока дохода.',
+      'foot.platform': 'Платформа', 'foot.contact': 'Контакты', 'foot.docs': 'Документы',
+      'foot.privacy': 'Политика конфиденциальности', 'foot.offer': 'Публичная оферта',
+      'months': 'мес'
+    }
+  };
+
+  const KZ_SNAPSHOT = document.documentElement.outerHTML;
+  let currentLang = 'kk';
+
+  function applyRussian() {
+    document.documentElement.lang = 'ru';
+    const ru = I18N.ru;
+    const nav = document.querySelector('.nav');
+    nav.children[0].textContent = ru['nav.features'];
+    nav.children[1].textContent = ru['nav.numbers'];
+    nav.children[2].textContent = ru['nav.calc'];
+    nav.children[3].textContent = ru['nav.included'];
+    nav.children[4].textContent = ru['nav.faq'];
+    document.querySelector('.header .btn-primary').innerHTML = `${ru['cta.franchise']} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>`;
+    const drawerLinks = document.querySelectorAll('#drawer > a');
+    drawerLinks[0].textContent = ru['nav.features'];
+    drawerLinks[1].textContent = ru['nav.numbers'];
+    drawerLinks[2].textContent = ru['nav.calc'];
+    drawerLinks[3].textContent = ru['nav.included'];
+    drawerLinks[4].textContent = ru['nav.faq'];
+    drawerLinks[5].textContent = ru['cta.franchise'];
+
+    document.querySelector('.hero .badge').innerHTML = `<span class="pill">№1</span> ${ru['hero.badge']} <span class="dot" style="margin-left:6px;"></span>`;
+    document.querySelector('.hero .h1').innerHTML = `${ru['hero.h1.1']} <span class="accent"><span class="ser">${ru['hero.h1.accent']}</span></span>`;
+    document.querySelector('.hero-sub').textContent = ru['hero.sub'];
+    document.querySelector('.hero-cta-row .btn').innerHTML = `${ru['hero.cta']} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>`;
+    document.querySelectorAll('.hero-cta-row a')[1].innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg> ${ru['hero.calc']}`;
+    const ml = document.querySelectorAll('.hero-meta-line .ml-item span');
+    ml[0].textContent = ru['hero.m1']; ml[1].textContent = ru['hero.m2']; ml[2].textContent = ru['hero.m3'];
+    document.querySelector('.trust .tl').textContent = ru['trust.l'];
+
+    // tools
+    const th = document.querySelector('#tools .section-head');
+    th.querySelector('.eyebrow').textContent = ru['tools.eye'];
+    th.querySelector('.h2').innerHTML = `${ru['tools.h1']} <span class="ser">${ru['tools.h2']}</span>`;
+    th.querySelector('.sub').textContent = ru['tools.sub'];
+    const tRows = document.querySelectorAll('.tool-row');
+    const tKeys = [['t1.tag','t1.h','t1.p','t1.f1','t1.f2','t1.f3'],['t2.tag','t2.h','t2.p','t2.f1','t2.f2','t2.f3'],['t3.tag','t3.h','t3.p','t3.f1','t3.f2','t3.f3'],['t4.tag','t4.h','t4.p','t4.f1','t4.f2','t4.f3']];
+    tRows.forEach((r, i) => {
+      const txt = r.querySelector('.tr-text');
+      txt.querySelector('.tnum').textContent = ru[tKeys[i][0]];
+      txt.querySelector('h3').textContent = ru[tKeys[i][1]];
+      txt.querySelector('p').textContent = ru[tKeys[i][2]];
+      const feats = txt.querySelectorAll('.tr-feats li');
+      feats[0].textContent = ru[tKeys[i][3]];
+      feats[1].textContent = ru[tKeys[i][4]];
+      feats[2].textContent = ru[tKeys[i][5]];
+    });
+
+    // stats
+    const sh = document.querySelector('#stats .section-head');
+    sh.querySelector('.eyebrow').textContent = ru['stats.eye'];
+    sh.querySelector('.h2').innerHTML = `${ru['stats.h1']} <span class="ser">${ru['stats.h2']}</span>`;
+    sh.querySelector('.sub').textContent = ru['stats.sub'];
+    const stats = document.querySelectorAll('#stats .stat');
+    stats[0].querySelector('.stat-tag').textContent = ru['hs.tag'];
+    stats[0].querySelector('.label').innerHTML = `${ru['hs.l']}<span class="period">${ru['hs.p']}</span>`;
+    stats[1].querySelector('.stat-tag').textContent = ru['s1.tag'];
+    stats[1].querySelector('.label').innerHTML = `${ru['s1.l']}<span class="period">${ru['s1.p']}</span>`;
+    stats[2].querySelector('.stat-tag').textContent = ru['s2.tag'];
+    stats[2].querySelector('.label').innerHTML = `${ru['s2.l']}<span class="period">${ru['s2.p']}</span>`;
+    stats[3].querySelector('.stat-tag').textContent = ru['s3.tag'];
+    stats[3].querySelector('.label').innerHTML = `${ru['s3.l']}<span class="period">${ru['s3.p']}</span>`;
+    stats[4].querySelector('.label').innerHTML = `${ru['s4.l']}<span class="period">${ru['s4.p']}</span>`;
+    const ps = document.querySelectorAll('.proof-strip .ph');
+    ps[0].textContent = ru['proof.1']; ps[1].textContent = ru['proof.2']; ps[2].textContent = ru['proof.3'];
+
+    // revenue
+    const rh = document.querySelectorAll('section')[3].querySelector('.section-head');
+    rh.querySelector('.eyebrow').textContent = ru['rev.eye'];
+    rh.querySelector('.h2').innerHTML = `${ru['rev.h1']} <span class="ser">${ru['rev.h2']}</span>`;
+    rh.querySelector('.sub').textContent = ru['rev.sub'];
+    const rc = document.querySelectorAll('.rev-card');
+    rc[0].querySelector('.rev-num').innerHTML = `<b>01</b> ${ru['rev1.tag'].replace('01 ','')}`;
+    rc[0].querySelector('h3').textContent = ru['rev1.h'];
+    rc[0].querySelector('p').textContent = ru['rev1.p'];
+    rc[1].querySelector('.rev-num').innerHTML = `<b>02</b> ${ru['rev2.tag'].replace('02 ','')}`;
+    rc[1].querySelector('h3').textContent = ru['rev2.h'];
+    rc[1].querySelector('p').textContent = ru['rev2.p'];
+
+    // calc
+    const ch = document.querySelector('#calc .section-head');
+    ch.querySelector('.eyebrow').textContent = ru['calc.eye'];
+    ch.querySelector('.h2').innerHTML = `${ru['calc.h1']} <span class="ser">${ru['calc.h2']}</span>`;
+    ch.querySelector('.sub').textContent = ru['calc.sub'];
+    const tiers = document.querySelectorAll('.calc-tier');
+    const tn = [['tier.basic','tier.basic.s','BASIC'],['tier.pro','tier.pro.s','PRO'],['tier.premium','tier.premium.s','PREMIUM']];
+    tiers.forEach((el, i) => {
+      el.querySelector('h4').innerHTML = `${ru[tn[i][0]]} <span class="tag">${tn[i][2]}</span>`;
+      el.querySelector('.tier-base').textContent = ru[tn[i][1]];
+      const labels = el.querySelectorAll('.field label');
+      labels[0].textContent = ru['fld.price']; labels[1].textContent = ru['fld.cost']; labels[2].textContent = ru['fld.subs'];
+    });
+    const rr = document.querySelectorAll('.res-row .rl');
+    rr[0].textContent = ru['res.rev']; rr[1].textContent = ru['res.cost']; rr[2].textContent = ru['res.net'];
+    document.querySelector('.res-side .rs-l').textContent = ru['fr.price.l'];
+    document.querySelector('.res-side .rs-sub').textContent = ru['fr.price.s'];
+    document.querySelector('.calc-foot').textContent = ru['calc.foot'];
+
+    // included
+    const ih = document.querySelector('#included .section-head');
+    ih.querySelector('.eyebrow').textContent = ru['inc.eye'];
+    ih.querySelector('.h2').innerHTML = `${ru['inc.h1']} <span class="ser">${ru['inc.h2']}</span>`;
+    ih.querySelector('.sub').textContent = ru['inc.sub'];
+    const inc = document.querySelectorAll('.inc');
+    const ik = [['i1.h','i1.p'],['i2.h','i2.p'],['i3.h','i3.p'],['i4.h','i4.p']];
+    inc.forEach((el, i) => { el.querySelector('h3').textContent = ru[ik[i][0]]; el.querySelector('p').textContent = ru[ik[i][1]]; });
+
+    // faq
+    const fh = document.querySelector('#faq .section-head');
+    fh.querySelector('.eyebrow').textContent = ru['faq.eye'];
+    fh.querySelector('.h2').innerHTML = `${ru['faq.h1']} <span class="ser">${ru['faq.h2']}</span>`;
+    const fItems = document.querySelectorAll('.faq-item');
+    const qa = [['faq.q1','faq.a1'],['faq.q2','faq.a2'],['faq.q3','faq.a3'],['faq.q4','faq.a4'],['faq.q5','faq.a5']];
+    fItems.forEach((el, i) => { el.querySelector('.qt').textContent = ru[qa[i][0]]; el.querySelector('.ans').textContent = ru[qa[i][1]]; });
+
+    // form
+    const fmh = document.querySelector('#form .form-side');
+    fmh.querySelector('.eyebrow').textContent = ru['form.eye'];
+    fmh.querySelector('.h2').innerHTML = `${ru['form.h1']} <span class="ser">${ru['form.h2']}</span>`;
+    fmh.querySelector('.sub').textContent = ru['form.sub'];
+    const fl = fmh.querySelectorAll('.form-list li');
+    fl[0].textContent = ru['form.l1']; fl[1].textContent = ru['form.l2']; fl[2].textContent = ru['form.l3']; fl[3].textContent = ru['form.l4'];
+    const ffL = document.querySelectorAll('#leadForm .field label');
+    ffL[0].innerHTML = `${ru['f.name']} <span class="req">*</span>`;
+    ffL[1].innerHTML = `${ru['f.phone']} <span class="req">*</span>`;
+    ffL[2].innerHTML = `${ru['f.tg']} <span style="color:var(--text-3);font-size:11px;">${ru['f.tg.opt']}</span>`;
+    ffL[3].textContent = ru['f.exp'];
+    ffL[4].innerHTML = `${ru['f.msg']} <span style="color:var(--text-3);font-size:11px;">${ru['f.msg.opt']}</span>`;
+    document.querySelector('#leadForm input[name="name"]').placeholder = ru['f.name.ph'];
+    document.querySelector('#leadForm input[name="phone"]').placeholder = ru['f.phone.ph'];
+    document.querySelector('#leadForm input[name="telegram"]').placeholder = ru['f.tg.ph'];
+    document.querySelector('#leadForm textarea').placeholder = ru['f.msg.ph'];
+    const opts = document.querySelectorAll('#leadForm select option');
+    opts[0].textContent = ru['f.exp.1']; opts[1].textContent = ru['f.exp.2']; opts[2].textContent = ru['f.exp.3']; opts[3].textContent = ru['f.exp.4'];
+    document.querySelector('#leadForm button[type="submit"]').innerHTML = `${ru['f.submit']} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>`;
+    document.querySelector('#leadForm .disclaim').textContent = ru['f.disc'];
+    document.querySelector('#formSuccess h3').textContent = ru['success.h'];
+    document.querySelector('#formSuccess p').textContent = ru['success.p'];
+
+    // footer
+    document.querySelector('footer p').textContent = ru['foot.brand'];
+    const fcols = document.querySelectorAll('footer .foot-col h5');
+    fcols[0].textContent = ru['foot.platform']; fcols[1].textContent = ru['foot.contact']; fcols[2].textContent = ru['foot.docs'];
+    const fc1Links = document.querySelectorAll('footer .foot-col')[1].querySelectorAll('a');
+    fc1Links[0].textContent = ru['nav.features']; fc1Links[1].textContent = ru['nav.numbers']; fc1Links[2].textContent = ru['nav.calc']; fc1Links[3].textContent = ru['nav.included'];
+    const fc3Links = document.querySelectorAll('footer .foot-col')[3].querySelectorAll('a');
+    fc3Links[0].textContent = ru['foot.privacy']; fc3Links[1].textContent = ru['foot.offer'];
+
+    bindCalc();
+  }
+
+  function applyKazakh() {
+    document.documentElement.lang = 'kk';
+    const tmp = document.createElement('html');
+    tmp.innerHTML = KZ_SNAPSHOT;
+    document.body.innerHTML = tmp.querySelector('body').innerHTML;
+    bindAll();
+  }
+
+  function bindLangSwitch() {
+    document.querySelectorAll('.lang-switch button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.lang;
+        if (lang === currentLang) return;
+        document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+        currentLang = lang;
+        if (lang === 'ru') applyRussian(); else applyKazakh();
+      });
+    });
+  }
+
+  function bindDrawer() {
+    const mt = document.getElementById('menuToggle');
+    const dr = document.getElementById('drawer');
+    if (!mt || !dr) return;
+    mt.addEventListener('click', () => dr.classList.toggle('open'));
+    dr.querySelectorAll('a').forEach(a => a.addEventListener('click', () => dr.classList.remove('open')));
+  }
+
+  function bindReveal() {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  }
+
+  function fmtUSD(v) {
+    const sign = v < 0 ? '−' : '';
+    const a = Math.abs(Math.round(v));
+    return sign + '$' + a.toLocaleString('en-US');
+  }
+
+  function bindCalc() {
+    const FRANCHISE = 3000;
+    const calc = document.getElementById('calculator');
+    if (!calc) return;
+    function compute() {
+      let rev = 0, cost = 0;
+      calc.querySelectorAll('[data-tier]').forEach(t => {
+        const price = +t.querySelector('[data-price]').value || 0;
+        const llm = +t.querySelector('[data-cost]').value || 0;
+        const subs = +t.querySelector('[data-subs]').value || 0;
+        rev += price * subs;
+        cost += llm * subs;
+      });
+      const net = rev - cost;
+      document.getElementById('rev').textContent = fmtUSD(rev);
+      document.getElementById('cost').textContent = '−' + fmtUSD(cost).replace('−','');
+      document.getElementById('net').textContent = fmtUSD(net);
+      const months = net > 0 ? Math.max(1, Math.ceil(FRANCHISE / net)) : '∞';
+      const monthsLabel = currentLang === 'ru'
+        ? (months === '∞' ? '∞' : (months + ' мес'))
+        : (months === '∞' ? '∞' : (months + ' ай'));
+      const pb = document.getElementById('payback');
+      if (pb) pb.textContent = monthsLabel;
+    }
+    calc.querySelectorAll('input').forEach(i => i.addEventListener('input', compute));
+    compute();
+  }
+
+  function bindForm() {
+    const form = document.getElementById('leadForm');
+    if (!form) return;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = form.querySelector('[name="name"]');
+      const phone = form.querySelector('[name="phone"]');
+      const submit = form.querySelector('button[type="submit"]');
+      let ok = true;
+      [name, phone].forEach(f => { if (!f.value.trim()) { f.style.borderColor = 'var(--danger)'; ok = false; } else f.style.borderColor = ''; });
+      if (!ok) return;
+      submit.disabled = true;
+      submit.style.opacity = '.7';
+      try {
+        const response = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.value,
+            phone: phone.value,
+            telegram: form.querySelector('[name="telegram"]').value,
+            experience: form.querySelector('[name="experience"]').value,
+            message: form.querySelector('[name="message"]').value,
+            source: 'Landing.html'
+          })
+        });
+        if (!response.ok) throw new Error('Lead save failed');
+        document.getElementById('formFields').style.display = 'none';
+        document.getElementById('formSuccess').classList.add('show');
+      } catch (err) {
+        alert('Заявка не отправилась. Проверьте, что сайт открыт через локальный сервер, и попробуйте еще раз.');
+      } finally {
+        submit.disabled = false;
+        submit.style.opacity = '';
+      }
+    });
+  }
+
+  function bindScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href');
+        if (id.length < 2) return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        const y = target.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function bindAll() {
+    bindLangSwitch();
+    bindDrawer();
+    bindReveal();
+    bindCalc();
+    bindForm();
+    bindScroll();
+  }
+  bindAll();
+</script>
+
+</body>
+</html>
